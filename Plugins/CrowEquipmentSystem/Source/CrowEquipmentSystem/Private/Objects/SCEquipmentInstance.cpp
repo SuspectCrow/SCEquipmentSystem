@@ -1,0 +1,149 @@
+// Copyright (c) 2026 SuspectCrow. All rights reserved.
+
+#include "Objects/SCEquipmentInstance.h"
+#include "Components/SCEquipmentComponent.h"
+#include "DataAssets/SCEquipmentDefinition.h"
+#include "Interfaces/SCEquipmentAttachProvider.h"
+#include "Interfaces/USCEquipmentActorInterface.h"
+#include "Objects/SCEquipmentAction.h"
+
+void USCEquipmentInstance::Initialize(USCEquipmentComponent* InOwner, USCEquipmentDefinition* InDefinition)
+{
+	OwnerComponent = InOwner;
+	Definition = InDefinition;
+	Actions.Reset();
+
+	if (!Definition)
+	{
+		return;
+	}
+
+	for (const TSubclassOf<USCEquipmentAction>& ActionClass : Definition->ActionClasses)
+	{
+		if (!*ActionClass) continue;
+
+		USCEquipmentAction* NewAction = NewObject<USCEquipmentAction>(this, ActionClass);
+		if (NewAction)
+		{
+			Actions.Add(NewAction);
+		}
+	}
+}
+
+static USceneComponent* ResolveAttachComponent(AActor* OwnerActor, FGameplayTag SlotTag)
+{
+	if (!OwnerActor) return nullptr;
+
+	if (OwnerActor->GetClass()->ImplementsInterface(USCEquipmentAttachProvider::StaticClass()))
+	{
+		USceneComponent* ProviderComponent = ISCEquipmentAttachProvider::Execute_GetEquipmentAttachComponent(OwnerActor, SlotTag);
+		if (ProviderComponent)
+		{
+			return ProviderComponent;
+		}
+	}
+
+	if (USceneComponent* RootScene = Cast<USceneComponent>(OwnerActor->GetRootComponent()))
+	{
+		return RootScene;
+	}
+
+	return OwnerActor->FindComponentByClass<USceneComponent>();
+}
+
+void USCEquipmentInstance::Equip_Implementation()
+{
+	if (!OwnerComponent || !Definition) return;
+	
+	AActor* OwnerActor = OwnerComponent->GetOwner();
+	if (!OwnerActor) return;
+
+	if (Definition->VisualActorClass)
+	{
+		FActorSpawnParameters Params;
+		Params.Owner = OwnerActor;
+		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+		SpawnedActor = OwnerActor->GetWorld()->SpawnActor<AActor>(Definition->VisualActorClass, FTransform::Identity, Params);
+	}
+
+	if (SpawnedActor)
+	{
+		if (USceneComponent* AttachComp = ResolveAttachComponent(OwnerActor, Definition->SlotTag))
+		{
+			SpawnedActor->AttachToComponent(AttachComp, FAttachmentTransformRules::SnapToTargetNotIncludingScale, Definition->AttachSocketName != NAME_None ? Definition->AttachSocketName : NAME_None);
+		}
+	}
+
+	for (TObjectPtr<USCEquipmentAction>& Action : Actions)
+	{
+		if (Action)
+		{
+			Action->OnEquipped(OwnerActor, this);
+		}
+	}
+
+	if (SpawnedActor && SpawnedActor->GetClass()->ImplementsInterface(UUSCEquipmentActorInterface::StaticClass()))
+	{
+		IUSCEquipmentActorInterface::Execute_OnEquipped(SpawnedActor);
+	}
+
+	OnEquipped();
+}
+
+void USCEquipmentInstance::Unequip_Implementation()
+{
+	OnUnequipped();
+
+	AActor* OwnerActor = OwnerComponent ? OwnerComponent->GetOwner() : nullptr;
+
+	if (SpawnedActor && SpawnedActor->GetClass()->ImplementsInterface(UUSCEquipmentActorInterface::StaticClass()))
+	{
+		IUSCEquipmentActorInterface::Execute_OnUnequipped(SpawnedActor);
+	}
+
+	for (TObjectPtr<USCEquipmentAction>& Action : Actions)
+	{
+		if (Action && OwnerActor)
+		{
+			Action->OnUnequipped(OwnerActor, this);
+		}
+	}
+	Actions.Empty();
+
+	if (SpawnedActor)
+	{
+		SpawnedActor->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+		SpawnedActor->Destroy();
+		SpawnedActor = nullptr;
+	}
+}
+
+bool USCEquipmentInstance::ExecuteAction_Implementation(FGameplayTag ActionTag, const FInputActionInstance& InputActionInstance, FInputActionValue ActionValue)
+{
+	if (!OwnerComponent || !Definition || !ActionTag.IsValid()) return false;
+	
+	AActor* OwnerActor = OwnerComponent->GetOwner();
+	bool bActionHandled = false;
+
+	for (TObjectPtr<USCEquipmentAction>& Action : Actions)
+	{
+		if (Action && Action->CanExecuteAction(OwnerActor, this, ActionTag))
+		{
+			Action->ExecuteAction(OwnerActor, this, ActionTag, InputActionInstance, ActionValue);
+			bActionHandled = true;
+		}
+	}
+
+	if (bActionHandled && SpawnedActor && SpawnedActor->GetClass()->ImplementsInterface(UUSCEquipmentActorInterface::StaticClass()))
+	{
+		IUSCEquipmentActorInterface::Execute_OnEquipmentActionExecuted(SpawnedActor, ActionTag);
+	}
+	
+	return bActionHandled;
+}
+
+USCEquipmentDefinition* USCEquipmentInstance::GetDefinition() const
+{
+	return Definition;
+}
