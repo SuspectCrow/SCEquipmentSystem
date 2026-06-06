@@ -1,0 +1,3 @@
+<component name="DependencyValidationManager">
+  <scope name="Enums" pattern="file:*/Enums//*||file:*/Enumeration//*||file:*/enums//*||file:*/enumeration//*||file:*/enum//*||file:*/Enum//*" />
+</component>

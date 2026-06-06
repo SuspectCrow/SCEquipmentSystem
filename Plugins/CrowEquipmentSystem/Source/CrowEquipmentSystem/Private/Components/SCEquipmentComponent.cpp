@@ -19,7 +19,7 @@ void USCEquipmentComponent::BeginPlay()
 	Super::BeginPlay();
 }
 
-bool USCEquipmentComponent::EquipDefinition(USCEquipmentDefinition* Definition)
+bool USCEquipmentComponent::EquipDefinition(USCEquipmentDefinition* Definition, UObject* Payload)
 {
 	if (!Definition) return false;
 
@@ -43,7 +43,7 @@ bool USCEquipmentComponent::EquipDefinition(USCEquipmentDefinition* Definition)
 	USCEquipmentInstance* NewInstance = NewObject<USCEquipmentInstance>(this);
 	if (!NewInstance) return false;
 
-	NewInstance->Initialize(this, Definition);
+	NewInstance->Initialize(this, Definition, Payload);
 	EquippedBySlot.Add(SlotTag, NewInstance);
 	NewInstance->Equip();
 

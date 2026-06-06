@@ -19,7 +19,7 @@ class CROWEQUIPMENTSYSTEM_API IUSCEquipmentActorInterface
 
 public:
 	UFUNCTION(BlueprintNativeEvent)
-	void OnEquipped();
+	void OnEquipped(USCEquipmentInstance* Instance);
 
 	UFUNCTION(BlueprintNativeEvent)
 	void OnUnequipped();

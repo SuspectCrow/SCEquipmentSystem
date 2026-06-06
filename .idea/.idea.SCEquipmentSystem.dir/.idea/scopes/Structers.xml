@@ -1,0 +1,3 @@
+<component name="DependencyValidationManager">
+  <scope name="Structers" pattern="file:*/Structs//*||file:*/Structers//*||file:*/Struct//*" />
+</component>

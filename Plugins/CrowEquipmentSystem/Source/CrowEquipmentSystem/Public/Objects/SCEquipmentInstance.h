@@ -23,7 +23,7 @@ public:
 	 * @param InOwner The component managing this instance
 	 * @param InDefinition The data asset defining this equipment's properties
 	 */
-	virtual void Initialize(USCEquipmentComponent* InOwner, USCEquipmentDefinition* InDefinition);
+	virtual void Initialize(USCEquipmentComponent* InOwner, USCEquipmentDefinition* InDefinition, UObject* InPayload = nullptr);
 
 	UFUNCTION(BlueprintNativeEvent, Category = "SC|Equipment")
 	void Equip();
@@ -39,11 +39,11 @@ public:
 	
 	UFUNCTION(BlueprintNativeEvent, Category = "SC|Equipment")
 	void OnEquipped();
-	virtual void OnEquipped_Implementation() {}
+	virtual void OnEquipped_Implementation();
 
 	UFUNCTION(BlueprintNativeEvent, Category = "SC|Equipment")
 	void OnUnequipped();
-	virtual void OnUnequipped_Implementation() {}
+	virtual void OnUnequipped_Implementation();
 
 	/**
 	 * @return The definition asset associated with this instance
@@ -51,6 +51,10 @@ public:
 	UFUNCTION(BlueprintPure, Category = "SC|Equipment")
 	USCEquipmentDefinition* GetDefinition() const;
 	
+	UFUNCTION(BlueprintPure, Category = "SC|Equipment")
+	UObject* GetPayload() const { return PayloadObject; }
+	
+	UFUNCTION(BlueprintPure, Category = "SC|Equipment")
 	AActor* GetVisualActor() const { return SpawnedActor; }
 
 private:
@@ -65,4 +69,7 @@ private:
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<USCEquipmentAction>> Actions;
+	
+	UPROPERTY()
+	TObjectPtr<UObject> PayloadObject;
 };

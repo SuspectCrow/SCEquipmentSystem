@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="SharedFileColors">
+    <fileColor scope="Enums" color="Orange" />
+    <fileColor scope="Structers" color="Blue" />
+    <fileColor scope="Private" color="Rose" />
+    <fileColor scope="Public" color="Green" />
+    <fileColor scope="UnrealEngine" color="Blue" />
+    <fileColor scope="Non-Project Files" color="Yellow" />
+  </component>
+</project>

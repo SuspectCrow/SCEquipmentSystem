@@ -1,0 +1,3 @@
+<component name="DependencyValidationManager">
+  <scope name="Private" pattern="file:*/Private//*||file:*/private//*" />
+</component>

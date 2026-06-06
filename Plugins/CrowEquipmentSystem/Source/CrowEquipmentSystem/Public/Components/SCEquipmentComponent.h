@@ -32,7 +32,7 @@ public:
 	 * @return True if the equipment was successfully initialized and equipped
 	 */
 	UFUNCTION(BlueprintCallable, Category = "SC|Equipment")
-	bool EquipDefinition(USCEquipmentDefinition* Definition);
+	bool EquipDefinition(USCEquipmentDefinition* Definition, UObject* Payload = nullptr);
 
 	/**
 	 * @param SlotTag The gameplay tag representing the target slot to unequip

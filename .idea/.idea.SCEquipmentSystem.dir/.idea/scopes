@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project version="4">
-  <component name="DependencyValidationManager">
-    <scope name="Public" pattern="file:*/Public//*||file:*/public//*" />
-    <scope name="Private" pattern="file:*/Private//*||file:*/private//*" />
-    <scope name="Enums" pattern="file:*/Enums//*||file:*/Enumeration//*||file:*/enums//*||file:*/enumeration//*||file:*/enum//*||file:*/Enum//*" />
-    <scope name="Structers" pattern="file:*/Structs//*||file:*/Structers//*||file:*/Struct//*" />
-  </component>
-</project>

@@ -7,10 +7,11 @@
 #include "Interfaces/USCEquipmentActorInterface.h"
 #include "Objects/SCEquipmentAction.h"
 
-void USCEquipmentInstance::Initialize(USCEquipmentComponent* InOwner, USCEquipmentDefinition* InDefinition)
+void USCEquipmentInstance::Initialize(USCEquipmentComponent* InOwner, USCEquipmentDefinition* InDefinition, UObject* InPayload)
 {
 	OwnerComponent = InOwner;
 	Definition = InDefinition;
+	PayloadObject = InPayload;
 	Actions.Reset();
 
 	if (!Definition)
@@ -85,7 +86,7 @@ void USCEquipmentInstance::Equip_Implementation()
 
 	if (SpawnedActor && SpawnedActor->GetClass()->ImplementsInterface(UUSCEquipmentActorInterface::StaticClass()))
 	{
-		IUSCEquipmentActorInterface::Execute_OnEquipped(SpawnedActor);
+		IUSCEquipmentActorInterface::Execute_OnEquipped(SpawnedActor, this);
 	}
 
 	OnEquipped();
@@ -141,6 +142,16 @@ bool USCEquipmentInstance::ExecuteAction_Implementation(FGameplayTag ActionTag, 
 	}
 	
 	return bActionHandled;
+}
+
+void USCEquipmentInstance::OnEquipped_Implementation()
+{
+	
+}
+
+void USCEquipmentInstance::OnUnequipped_Implementation()
+{
+	
 }
 
 USCEquipmentDefinition* USCEquipmentInstance::GetDefinition() const
