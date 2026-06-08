@@ -36,10 +36,11 @@ public:
 
 	/**
 	 * @param SlotTag The gameplay tag representing the target slot to unequip
-	 * @return True if an item was found and successfully unequipped
+	 * @param bIncludeChildren If true, unequips all items in slots that match or are children of SlotTag
+	 * @return True if at least one item was found and successfully unequipped
 	 */
 	UFUNCTION(BlueprintCallable, Category = "SC|Equipment")
-	bool UnequipBySlot(FGameplayTag SlotTag);
+	bool UnequipBySlot(FGameplayTag SlotTag, bool bIncludeChildren = false);
 
 	/**
 	 * @param SlotTag The gameplay tag representing the target slot

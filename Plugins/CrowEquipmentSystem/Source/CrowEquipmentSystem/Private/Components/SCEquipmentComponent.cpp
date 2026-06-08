@@ -28,7 +28,12 @@ bool USCEquipmentComponent::EquipDefinition(USCEquipmentDefinition* Definition, 
 
 	const FGameplayTag SlotTag = Definition->SlotTag;
 	if (!SlotTag.IsValid()) return false;
-
+	
+	for (const FGameplayTag& ClearSlotTag : Definition->SlotsToClearOnEquip)
+	{
+		UnequipBySlot(ClearSlotTag, true);
+	}
+	
 	if (TObjectPtr<USCEquipmentInstance>* Existing = EquippedBySlot.Find(SlotTag))
 	{
 		UnbindEquipmentInputForSlot(SlotTag);
@@ -39,8 +44,7 @@ bool USCEquipmentComponent::EquipDefinition(USCEquipmentDefinition* Definition, 
 		}
 		EquippedBySlot.Remove(SlotTag);
 	}
-
-
+	
 	UClass* const InstanceClass = Definition->InstanceClass ? Definition->InstanceClass.Get() : USCEquipmentInstance::StaticClass();
 	
 	USCEquipmentInstance* NewInstance = NewObject<USCEquipmentInstance>(this, InstanceClass);
@@ -58,18 +62,47 @@ bool USCEquipmentComponent::EquipDefinition(USCEquipmentDefinition* Definition, 
 	return true;
 }
 
-bool USCEquipmentComponent::UnequipBySlot(FGameplayTag SlotTag)
+bool USCEquipmentComponent::UnequipBySlot(FGameplayTag SlotTag, bool bIncludeChildren)
 {
 	if (!SlotTag.IsValid()) return false;
 
-	TObjectPtr<USCEquipmentInstance>* Existing = EquippedBySlot.Find(SlotTag);
-	if (!Existing || !Existing->Get()) return false;
-	
-	UnbindEquipmentInputForSlot(SlotTag);
+	TArray<FGameplayTag> TagsToRemove;
 
-	Existing->Get()->Unequip();
-	EquippedBySlot.Remove(SlotTag);
-	return true;
+	if (bIncludeChildren)
+	{
+		for (const TTuple<FGameplayTag, TObjectPtr<USCEquipmentInstance>>& Pair : EquippedBySlot)
+		{
+			if (Pair.Key.MatchesTag(SlotTag))
+			{
+				TagsToRemove.Add(Pair.Key);
+			}
+		}
+	}
+	else
+	{
+		if (EquippedBySlot.Contains(SlotTag))
+		{
+			TagsToRemove.Add(SlotTag);
+		}
+	}
+
+	bool bAnyUnequipped = false;
+
+	for (const FGameplayTag& Tag : TagsToRemove)
+	{
+		if (TObjectPtr<USCEquipmentInstance>* Existing = EquippedBySlot.Find(Tag))
+		{
+			if (USCEquipmentInstance* Instance = Existing->Get())
+			{
+				UnbindEquipmentInputForSlot(Tag);
+				Instance->Unequip();
+				bAnyUnequipped = true;
+			}
+		}
+		EquippedBySlot.Remove(Tag);
+	}
+
+	return bAnyUnequipped;
 }
 
 bool USCEquipmentComponent::ExecuteEquipmentAction(FGameplayTag SlotTag, FGameplayTag ActionTag, const FInputActionInstance& InputActionInstance, FInputActionValue ActionValue)

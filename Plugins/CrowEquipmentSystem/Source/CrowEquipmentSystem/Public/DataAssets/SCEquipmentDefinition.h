@@ -60,6 +60,9 @@ public:
 	TArray<TSubclassOf<USCEquipmentAction>> ActionClasses;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "SC|Equipment")
+	FGameplayTagContainer SlotsToClearOnEquip;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "SC|Equipment")
 	FGameplayTagContainer RequiredTags;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "SC|Equipment")
