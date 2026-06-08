@@ -76,7 +76,8 @@ void USCEquipmentInstance::Equip_Implementation()
 		}
 	}
 
-	for (TObjectPtr<USCEquipmentAction>& Action : Actions)
+	TArray<TObjectPtr<USCEquipmentAction>> ActionsCopy = Actions;
+	for (TObjectPtr<USCEquipmentAction>& Action : ActionsCopy)
 	{
 		if (Action)
 		{
@@ -103,7 +104,8 @@ void USCEquipmentInstance::Unequip_Implementation()
 		IUSCEquipmentActorInterface::Execute_OnUnequipped(SpawnedActor);
 	}
 
-	for (TObjectPtr<USCEquipmentAction>& Action : Actions)
+	TArray<TObjectPtr<USCEquipmentAction>> ActionsCopy = Actions;
+	for (TObjectPtr<USCEquipmentAction>& Action : ActionsCopy)
 	{
 		if (Action && OwnerActor)
 		{
@@ -127,7 +129,9 @@ bool USCEquipmentInstance::ExecuteAction_Implementation(FGameplayTag ActionTag, 
 	AActor* OwnerActor = OwnerComponent->GetOwner();
 	bool bActionHandled = false;
 
-	for (TObjectPtr<USCEquipmentAction>& Action : Actions)
+	TArray<TObjectPtr<USCEquipmentAction>> ActionsCopy = Actions;
+
+	for (TObjectPtr<USCEquipmentAction>& Action : ActionsCopy)
 	{
 		if (Action && Action->CanExecuteAction(OwnerActor, this, ActionTag))
 		{
@@ -136,9 +140,10 @@ bool USCEquipmentInstance::ExecuteAction_Implementation(FGameplayTag ActionTag, 
 		}
 	}
 
-	if (bActionHandled && SpawnedActor && SpawnedActor->GetClass()->ImplementsInterface(UUSCEquipmentActorInterface::StaticClass()))
+	if (SpawnedActor && SpawnedActor->GetClass()->ImplementsInterface(UUSCEquipmentActorInterface::StaticClass()))
 	{
 		IUSCEquipmentActorInterface::Execute_OnEquipmentActionExecuted(SpawnedActor, ActionTag);
+		bActionHandled = true;
 	}
 	
 	return bActionHandled;

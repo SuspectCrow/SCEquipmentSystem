@@ -29,7 +29,7 @@ public:
 	void Equip();
 	virtual void Equip_Implementation();
 
-	UFUNCTION(BlueprintNativeEvent, Category = "SC|Equipment")
+	UFUNCTION(BlueprintNativeEvent , Category = "SC|Equipment")
 	void Unequip();
 	virtual void Unequip_Implementation();
 	
@@ -56,6 +56,9 @@ public:
 	
 	UFUNCTION(BlueprintPure, Category = "SC|Equipment")
 	AActor* GetVisualActor() const { return SpawnedActor; }
+	
+	UFUNCTION(BlueprintPure, Category = "SC|Equipment")
+	USCEquipmentComponent* GetEquippedComponent() const { return OwnerComponent; }
 
 private:
 	UPROPERTY()

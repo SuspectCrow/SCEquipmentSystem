@@ -65,7 +65,7 @@ public:
 	bool TryInitializeEquipmentInput();
 
 private:
-	UPROPERTY(Transient)
+	UPROPERTY(Transient, VisibleAnywhere)
 	TMap<FGameplayTag, TObjectPtr<USCEquipmentInstance>> EquippedBySlot;
 	
 	UPROPERTY(Transient)

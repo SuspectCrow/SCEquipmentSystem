@@ -10,6 +10,7 @@
 #include "InputTriggers.h"
 #include "SCEquipmentDefinition.generated.h"
 
+class USCEquipmentInstance;
 class USCEquipmentAction;
 
 USTRUCT(BlueprintType)
@@ -51,6 +52,9 @@ public:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "SC|Equipment")
 	TSubclassOf<AActor> VisualActorClass;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "SC|Equipment")
+	TSubclassOf<USCEquipmentInstance> InstanceClass;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "SC|Equipment")
 	TArray<TSubclassOf<USCEquipmentAction>> ActionClasses;
@@ -60,9 +64,6 @@ public:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "SC|Equipment")
 	FGameplayTagContainer BlockedTags;
-
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "SC|Equipment")
-	bool bConsumable = false;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "SC|Equipment|Input")
 	TObjectPtr<UInputMappingContext> InputMappingContext;

@@ -40,7 +40,10 @@ bool USCEquipmentComponent::EquipDefinition(USCEquipmentDefinition* Definition, 
 		EquippedBySlot.Remove(SlotTag);
 	}
 
-	USCEquipmentInstance* NewInstance = NewObject<USCEquipmentInstance>(this);
+
+	UClass* const InstanceClass = Definition->InstanceClass ? Definition->InstanceClass.Get() : USCEquipmentInstance::StaticClass();
+	
+	USCEquipmentInstance* NewInstance = NewObject<USCEquipmentInstance>(this, InstanceClass);
 	if (!NewInstance) return false;
 
 	NewInstance->Initialize(this, Definition, Payload);
@@ -218,8 +221,10 @@ void USCEquipmentComponent::HandleEquipmentInput(const FInputActionInstance& Ins
 	if (const TArray<FSCInputRoute>* Routes = InputRouteMap.Find(Key))
 	{
 		const FInputActionValue ActionValue = Instance.GetValue();
+		
+		const TArray<FSCInputRoute> RoutesCopy = *Routes;
 
-		for (const FSCInputRoute& Route : *Routes)
+		for (const FSCInputRoute& Route : RoutesCopy)
 		{
 			ExecuteEquipmentAction(Route.SlotTag, Route.ActionTag, Instance, ActionValue);
 		}
